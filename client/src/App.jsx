@@ -3,6 +3,8 @@ import Sidebar from './components/Sidebar.jsx'
 import ChatWindow from './components/ChatWindow.jsx'
 import MessageInput from './components/MessageInput.jsx'
 
+const API_URL = import.meta.env.VITE_API_URL || ''
+
 // Data dummy untuk slicing UI. Akan diganti dengan API Node nanti.
 const initialChats = [
   { id: 1, title: 'Belajar React dasar' },
@@ -26,12 +28,22 @@ export default function App() {
   const [messages, setMessages] = useState(initialMessages)
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
-  const handleSend = (text) => {
-    setMessages((prev) => [
-      ...prev,
-      { id: Date.now(), role: 'user', text },
-      { id: Date.now() + 1, role: 'assistant', text: '(Balasan dummy. Backend AI belum terhubung.)' },
-    ])
+  const handleSend = async (text) => {
+    const id = Date.now()
+    setMessages((prev) => [...prev, { id, role: 'user', text }])
+    try {
+      const res = await fetch(`${API_URL}/api/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Request gagal')
+      const src = data.sources?.length ? `\n\nSumber: ${data.sources.join(', ')}` : ''
+      setMessages((prev) => [...prev, { id: id + 1, role: 'assistant', text: data.reply + src }])
+    } catch (err) {
+      setMessages((prev) => [...prev, { id: id + 1, role: 'assistant', text: `Maaf, terjadi kesalahan: ${err.message}` }])
+    }
   }
 
   return (
