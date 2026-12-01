@@ -1,12 +1,12 @@
 import { useState } from 'react'
 
-export default function MessageInput({ onSend }) {
+export default function MessageInput({ onSend, disabled }) {
   const [value, setValue] = useState('')
 
   const submit = (e) => {
     e.preventDefault()
     const text = value.trim()
-    if (!text) return
+    if (!text || disabled) return
     onSend(text)
     setValue('')
   }
@@ -19,7 +19,7 @@ export default function MessageInput({ onSend }) {
         value={value}
         onChange={(e) => setValue(e.target.value)}
       />
-      <button type="submit" disabled={!value.trim()}>
+      <button type="submit" disabled={disabled || !value.trim()}>
         Kirim
       </button>
     </form>
