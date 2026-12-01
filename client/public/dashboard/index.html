@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Bot Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">🤖 AI Bot</div>
+    <nav>
+      <a class="active" href="#">Ringkasan</a>
+      <a href="#">Percakapan</a>
+      <a href="#">Pengguna</a>
+      <a href="#">Pengaturan</a>
+    </nav>
+    <a class="back" href="../">← Buka chat</a>
+  </aside>
+
+  <div class="content">
+    <header class="topbar">
+      <button id="menuBtn" class="menu" aria-label="Menu">☰</button>
+      <h1>Dashboard</h1>
+      <span class="status"><i></i> Bot online</span>
+    </header>
+
+    <main>
+      <section class="cards">
+        <article class="card"><span>Total percakapan</span><strong id="kTotal">0</strong><small class="up">▲ 12% minggu ini</small></article>
+        <article class="card"><span>Pengguna aktif</span><strong id="kUsers">0</strong><small class="up">▲ 5% minggu ini</small></article>
+        <article class="card"><span>Waktu respons rata-rata</span><strong id="kTime">0</strong><small class="down">▼ 0.2 detik lebih cepat</small></article>
+        <article class="card"><span>Tingkat keberhasilan</span><strong id="kRate">0</strong><small class="up">▲ 1.4%</small></article>
+      </section>
+
+      <section class="grid">
+        <article class="panel wide">
+          <h2>Pesan per hari (7 hari terakhir)</h2>
+          <div id="lineChart" class="chart"></div>
+        </article>
+        <article class="panel">
+          <h2>Topik populer</h2>
+          <div id="topics"></div>
+        </article>
+      </section>
+
+      <section class="panel">
+        <h2>Percakapan terbaru</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Pengguna</th><th>Pesan terakhir</th><th>Waktu</th><th>Status</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
