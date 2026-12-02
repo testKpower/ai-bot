@@ -41,8 +41,23 @@ async function askGemini(env, question) {
     console.error('Gemini error', res.status, JSON.stringify(data).slice(0, 500))
     throw new Error('Gemini error')
   }
-  const parts = data.candidates?.[0]?.content?.parts || []
-  return parts.map((p) => p.text || '').join('').trim()
+  const candidate = data.candidates?.[0]
+  const parts = candidate?.content?.parts || []
+  return {
+    text: parts.map((p) => p.text || '').join('').trim(),
+    // Jumlah potongan dokumen yang dipakai. 0 berarti model tidak membuka dokumen.
+    chunks: candidate?.groundingMetadata?.groundingChunks?.length || 0,
+  }
+}
+
+const REFUSAL = 'Maaf, informasi ini belum tersedia'
+
+// Model kadang menolak tanpa mencari di dokumen. Kalau itu terjadi, coba sekali lagi.
+async function answer(env, question) {
+  const first = await askGemini(env, question)
+  if (!first.text.startsWith(REFUSAL) || first.chunks > 0) return first.text
+  const second = await askGemini(env, question)
+  return second.text || first.text
 }
 
 export default {
@@ -83,7 +98,7 @@ export default {
     if (!question) return json({ error: 'message wajib diisi' }, 400, cors)
 
     try {
-      const reply = await askGemini(env, question)
+      const reply = await answer(env, question)
       return json({ reply: reply || '(tidak ada jawaban)', sources: [] }, 200, cors)
     } catch {
       return json({ error: 'Gagal memanggil AI' }, 502, cors)
