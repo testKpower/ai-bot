@@ -29,7 +29,7 @@ jobs:
       - run: npm run build
         working-directory: client
         env:
-          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://ai-bot.testkpower.workers.dev' }}
           # Mode uji coba: Gemini dipanggil dari browser, API key diketik pengguna (tidak ditanam)
           VITE_DIRECT_GEMINI: 'true'
           VITE_GEMINI_MODEL: ${{ vars.VITE_GEMINI_MODEL }}

@@ -4,3 +4,5 @@ dist
 .DS_Store
 server/.env
 server/service-account.json
+.dev.vars
+.wrangler

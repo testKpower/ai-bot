@@ -9,7 +9,8 @@ import { askGeminiDirect } from './gemini.js'
 const API_URL = import.meta.env.VITE_API_URL || ''
 
 // Mode uji coba tanpa backend (untuk GitHub Pages): Gemini dipanggil langsung dari browser.
-const DIRECT = import.meta.env.VITE_DIRECT_GEMINI === 'true'
+// Kalau VITE_API_URL diisi (misalnya URL Cloudflare Worker), backend selalu dipakai.
+const DIRECT = import.meta.env.VITE_DIRECT_GEMINI === 'true' && !API_URL
 const MODEL = import.meta.env.VITE_GEMINI_MODEL || 'gemini-3.5-flash-lite'
 const DEFAULT_STORE = import.meta.env.VITE_FILE_SEARCH_STORE || ''
 const STORAGE_KEY = 'ai-bot-direct-config'

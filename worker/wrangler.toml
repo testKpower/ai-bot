@@ -1,0 +1,15 @@
+# Konfigurasi Cloudflare Worker untuk backend AI Bot.
+# Rahasia (GEMINI_API_KEY, FILE_SEARCH_STORE) TIDAK ditulis di sini.
+# Set lewat: npx wrangler secret put NAMA
+name = "ai-bot"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+# Alamat publik https://ai-bot.testkpower.workers.dev
+workers_dev = true
+# Matikan URL preview per versi agar hanya ada satu alamat publik
+preview_urls = false
+
+[vars]
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+# Domain yang boleh memanggil Worker ini, dipisah koma
+ALLOWED_ORIGIN = "https://testkpower.github.io,http://localhost:5173"
