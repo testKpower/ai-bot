@@ -89,3 +89,31 @@ button, input { font: inherit; color: inherit; }
 @media (max-width: 720px) {
   .bubble { max-width: 85%; }
 }
+
+.topbar-actions { display: flex; gap: 8px; }
+.settings {
+  width: 100%; max-width: 800px; margin: 16px auto 0;
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.settings-note { margin: 0; color: var(--muted); font-size: 0.85rem; line-height: 1.5; }
+.settings label { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: var(--muted); }
+.settings input {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  outline: none;
+}
+.settings input:focus { border-color: var(--accent); }
+.settings-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.settings-actions button {
+  background: var(--accent);
+  border: 0; border-radius: 8px;
+  padding: 8px 16px; cursor: pointer;
+}
+.settings-actions button.ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+.settings-actions button:disabled { opacity: 0.5; cursor: not-allowed; }

@@ -106,11 +106,20 @@
     root.appendChild(fab)
     document.body.appendChild(host)
 
-    function add(text, cls, sources) {
-      var m = el('div', 'm ' + cls, text)
-      if (sources && sources.length) {
-        m.appendChild(el('span', 'src', 'Sumber: ' + sources.join(', ')))
-      }
+    // Ubah **teks** menjadi <strong>, sisanya tetap teks biasa (aman dari injeksi HTML)
+    function fill(node, text) {
+      text.split(/(\*\*[^*]+\*\*)/g).forEach(function (part) {
+        if (part.length > 4 && part.slice(0, 2) === '**' && part.slice(-2) === '**') {
+          node.appendChild(el('strong', '', part.slice(2, -2)))
+        } else if (part) {
+          node.appendChild(document.createTextNode(part))
+        }
+      })
+    }
+
+    function add(text, cls) {
+      var m = el('div', 'm ' + cls)
+      fill(m, text)
       msgs.appendChild(m)
       msgs.scrollTop = msgs.scrollHeight
       return m
@@ -157,15 +166,20 @@
         body: JSON.stringify({ message: text }),
       })
         .then(function (r) {
-          return r.json().then(function (d) {
-            if (!r.ok) throw new Error(d.error || 'Request gagal')
-            return d
-          })
+          return r.json().then(
+            function (d) {
+              if (!r.ok) throw new Error(d.error || 'Request gagal')
+              return d
+            },
+            function () {
+              throw new Error('Server tidak merespons dengan benar (HTTP ' + r.status + ')')
+            }
+          )
         })
         .then(function (d) {
           if (mySession !== session) return
           typing.remove()
-          add(d.reply || '(tidak ada jawaban)', 'bot', d.sources)
+          add(d.reply || '(tidak ada jawaban)', 'bot')
         })
         .catch(function (err) {
           if (mySession !== session) return

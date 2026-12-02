@@ -28,6 +28,12 @@ jobs:
         working-directory: client
       - run: npm run build
         working-directory: client
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          # Mode uji coba: Gemini dipanggil dari browser, API key diketik pengguna (tidak ditanam)
+          VITE_DIRECT_GEMINI: 'true'
+          VITE_GEMINI_MODEL: ${{ vars.VITE_GEMINI_MODEL }}
+          VITE_FILE_SEARCH_STORE: ${{ vars.VITE_FILE_SEARCH_STORE }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: client/dist

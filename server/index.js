@@ -1,8 +1,12 @@
 import 'dotenv/config'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import express from 'express'
 import cors from 'cors'
 import rateLimit from 'express-rate-limit'
 import { GoogleGenAI } from '@google/genai'
+import { SYSTEM_PROMPT } from './systemPrompt.js'
 
 const { GEMINI_API_KEY, GEMINI_MODEL, FILE_SEARCH_STORE } = process.env
 if (!GEMINI_API_KEY || !GEMINI_MODEL) {
@@ -15,6 +19,8 @@ if (!FILE_SEARCH_STORE) {
 
 const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY })
 const app = express()
+// Di belakang Nginx: percayai 1 proxy agar rate limit membaca IP pengguna asli
+app.set('trust proxy', 1)
 
 app.use(express.json({ limit: '50kb' }))
 // ALLOWED_ORIGIN bisa berisi beberapa origin, dipisah koma
@@ -32,6 +38,7 @@ app.post('/api/chat', async (req, res) => {
   try {
     const interaction = await ai.interactions.create({
       model: GEMINI_MODEL,
+      system_instruction: SYSTEM_PROMPT,
       input: question,
       tools: [{ type: 'file_search', file_search_store_names: [FILE_SEARCH_STORE] }],
     })
@@ -54,6 +61,14 @@ app.post('/api/chat', async (req, res) => {
     res.status(502).json({ error: 'Gagal memanggil AI' })
   }
 })
+
+// Sajikan hasil build frontend (client/dist) dari server yang sama, kalau sudah di-build.
+// Dengan begitu chat, dashboard, dan widget.js tersedia di satu alamat bersama /api.
+const distDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../client/dist')
+if (fs.existsSync(distDir)) {
+  app.use(express.static(distDir))
+  console.log('Frontend disajikan dari', distDir)
+}
 
 const port = process.env.PORT || 3001
 app.listen(port, () => console.log(`API siap di http://localhost:${port}`))
